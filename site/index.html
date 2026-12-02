@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Russia–NATO Risk Monitor · DEMO (mock data)</title>
+<link rel="icon" href="data:,">
+<style>
+
+  :root {
+    color-scheme: light;
+    --bg:        #f5f4f0;
+    --surface:   #ffffff;
+    --surface-2: #eeece6;
+    --border:    rgba(13,18,24,0.11);
+    --border-2:  rgba(13,18,24,0.06);
+    --ink:       #10141a;
+    --ink-2:     #565c66;
+    --ink-3:     #8a8f97;
+    --accent:    #2a5d9e;
+    --accent-ink:#ffffff;
+    --accent-tint: rgba(42,93,158,0.09);
+    --cat2:      #eb6834;
+    --cat3:      #1baf7a;
+    --cat4:      #eda100;
+    --good:      #0ca30c;
+    --warn:      #b8790a;
+    --crit:      #c8372f;
+    --div-cold:  #2a5d9e;
+    --div-hot:   #c8372f;
+    --div-mid:   #e7e5df;
+    --shadow:    0 1px 2px rgba(13,18,24,0.04), 0 1px 12px rgba(13,18,24,0.03);
+    --tooltip-bg: #10141a;
+    --tooltip-ink: #f5f4f0;
+    --tooltip-muted: #a7acb4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg:        #0a0d11;
+      --surface:   #12161c;
+      --surface-2: #171c23;
+      --border:    rgba(255,255,255,0.09);
+      --border-2:  rgba(255,255,255,0.05);
+      --ink:       #eef1f5;
+      --ink-2:     #a2aab6;
+      --ink-3:     #626a76;
+      --accent:    #5b9bdb;
+      --accent-ink:#0a0d11;
+      --accent-tint: rgba(91,155,219,0.13);
+      --cat2:      #d95926;
+      --cat3:      #199e70;
+      --cat4:      #c98500;
+      --good:      #1fbf4a;
+      --warn:      #e0a52a;
+      --crit:      #e6635a;
+      --div-cold:  #5b9bdb;
+      --div-hot:   #e6635a;
+      --div-mid:   #262b32;
+      --shadow:    0 1px 2px rgba(0,0,0,0.3), 0 4px 18px rgba(0,0,0,0.25);
+      --tooltip-bg: #eef1f5;
+      --tooltip-ink: #10141a;
+      --tooltip-muted: #565c66;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:        #0a0d11;
+    --surface:   #12161c;
+    --surface-2: #171c23;
+    --border:    rgba(255,255,255,0.09);
+    --border-2:  rgba(255,255,255,0.05);
+    --ink:       #eef1f5;
+    --ink-2:     #a2aab6;
+    --ink-3:     #626a76;
+    --accent:    #5b9bdb;
+    --accent-ink:#0a0d11;
+    --accent-tint: rgba(91,155,219,0.13);
+    --cat2:      #d95926;
+    --cat3:      #199e70;
+    --cat4:      #c98500;
+    --good:      #1fbf4a;
+    --warn:      #e0a52a;
+    --crit:      #e6635a;
+    --div-cold:  #5b9bdb;
+    --div-hot:   #e6635a;
+    --div-mid:   #262b32;
+    --shadow:    0 1px 2px rgba(0,0,0,0.3), 0 4px 18px rgba(0,0,0,0.25);
+    --tooltip-bg: #eef1f5;
+    --tooltip-ink: #10141a;
+    --tooltip-muted: #565c66;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .brand-mark {
+    width: 9px; height: 9px; border-radius: 2px;
+    background: var(--crit);
+    display: inline-block;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 3px var(--accent-tint);
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.01em; margin: 0; }
+  .brand small { color: var(--ink-3); font-weight: 500; font-size: 11.5px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-2); }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--good);
+    display: inline-block; margin-right: 6px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent);
+  }
+  .mock-badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600;
+    color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+    padding: 3px 9px; border-radius: 999px;
+  }
+
+  /* ---------- status strip ---------- */
+  .status-strip {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 16px; margin-bottom: 18px; font-size: 12.5px; color: var(--ink-2);
+    box-shadow: var(--shadow);
+  }
+  .status-strip strong { color: var(--ink); font-weight: 600; }
+  .status-sep { width: 1px; height: 14px; background: var(--border); flex: none; }
+  .feed-dots { display: flex; gap: 6px; align-items: center; }
+  .feed-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+  .feed-dot.warn { background: var(--warn); }
+  .summary-line { color: var(--ink); flex: 1 1 auto; min-width: 240px; }
+
+  /* ---------- tiles ---------- */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: visible;
+  }
+  .tile.headline { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .tile-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+    color: var(--ink-3); display: flex; align-items: center; justify-content: space-between;
+  }
+  .tile-label-left { display: flex; align-items: center; }
+  .tile-value { font-size: 30px; font-weight: 600; margin-top: 8px; line-height: 1; letter-spacing: -0.01em; }
+  .tile-sub { font-size: 12px; color: var(--ink-2); margin-top: 7px; }
+  .delta { font-weight: 600; }
+  .delta.up { color: var(--crit); }
+  .delta.down { color: var(--good); }
+  .delta.flat { color: var(--ink-2); }
+
+  .gauge-track {
+    position: relative; height: 8px; border-radius: 4px; margin-top: 12px;
+    background: linear-gradient(90deg, var(--div-cold), var(--div-mid) 50%, var(--div-hot));
+  }
+  .gauge-marker {
+    position: absolute; top: -4px; width: 3px; height: 16px; border-radius: 2px;
+    background: var(--ink); box-shadow: 0 0 0 2px var(--surface);
+  }
+  .gauge-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-3); margin-top: 5px; }
+
+  .pct-track { position: relative; height: 8px; border-radius: 4px; margin-top: 12px; background: var(--surface-2); overflow: hidden; }
+  .pct-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--accent); width: 0%; }
+
+  .spark { display: block; margin-top: 10px; width: 100%; height: auto; aspect-ratio: 220 / 40; overflow: visible; }
+
+  .basket-rows { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .basket-row { display: flex; justify-content: space-between; font-size: 12px; }
+  .basket-row .k { color: var(--ink-2); }
+  .basket-row .v { font-weight: 600; }
+
+  /* info popover (basket weightings) */
+  .info-wrap { position: relative; display: inline-flex; align-items: center; margin-left: 6px; }
+  .info-btn {
+    width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink-3); font-size: 9.5px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    font-family: "IBM Plex Mono", monospace; line-height: 1;
+  }
+  .weight-pop {
+    position: absolute; top: 20px; left: 0; z-index: 30; width: 236px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
+    padding: 10px 12px; font-size: 11.5px; color: var(--ink-2);
+    opacity: 0; visibility: hidden; transform: translateY(-4px); pointer-events: none;
+    transition: opacity .12s ease, transform .12s ease;
+  }
+  .info-wrap:hover .weight-pop, .info-wrap.open .weight-pop, .info-wrap:focus-within .weight-pop {
+    opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
+  }
+  .weight-row { display: flex; justify-content: space-between; padding: 2.5px 0; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .weight-row b { color: var(--ink); font-weight: 600; }
+  .weight-note { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border-2); font-size: 10.5px; color: var(--ink-3); line-height: 1.4; text-transform: none; letter-spacing: 0; }
+
+  /* ---------- panel grid ---------- */
+  .panels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px 18px; box-shadow: var(--shadow); position: relative;
+  }
+  .span-8 { grid-column: span 8; }
+  .span-4 { grid-column: span 4; }
+  .span-6 { grid-column: span 6; }
+  .span-12 { grid-column: span 12; }
+
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 600; }
+  .panel-note { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--ink-2); flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .legend-swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  .stale-note { font-size: 10.5px; color: var(--ink-3); margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+  .stale-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); display: inline-block; flex: none; }
+
+  /* chart hover */
+  .chart-tooltip {
+    position: absolute; z-index: 40; pointer-events: none; display: none;
+    background: var(--tooltip-bg); color: var(--tooltip-ink); font-size: 11px; line-height: 1.6;
+    padding: 6px 10px; border-radius: 6px; white-space: nowrap; box-shadow: var(--shadow);
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .chart-tooltip .tt-date { color: var(--tooltip-muted); font-size: 10px; margin-bottom: 2px; font-family: "IBM Plex Sans", sans-serif; }
+  .chart-tooltip .tt-row { display: flex; align-items: center; gap: 6px; }
+  .chart-tooltip .tt-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+
+  #chart-divergence, #chart-tempo, #chart-odds-ts { display: block; width: 100%; height: auto; cursor: crosshair; }
+  #chart-divergence { aspect-ratio: 860 / 280; }
+  #chart-tempo { aspect-ratio: 640 / 205; }
+  #chart-odds-ts { aspect-ratio: 380 / 140; }
+
+  /* odds board */
+  .odds-mini-list { margin-top: 12px; display: flex; flex-direction: column; }
+  .odds-mini-row { padding: 9px 0; border-bottom: 1px solid var(--border-2); }
+  .odds-mini-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .odds-mini-top { display: flex; align-items: center; gap: 7px; }
+  .odds-mini-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .odds-mini-name { font-size: 11.5px; color: var(--ink); flex: 1; }
+  .odds-mini-val { font-size: 13.5px; font-weight: 600; }
+  .odds-mini-deltas { display: flex; gap: 10px; padding-left: 15px; margin-top: 3px; font-size: 10.5px; }
+
+  /* heatmap */
+  .heatmap-scroll { overflow-x: auto; }
+  .heatmap { border-collapse: separate; border-spacing: 3px; font-size: 11.5px; min-width: 700px; width: 100%; }
+  .heatmap th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 8px 6px; }
+  .heatmap th.col { text-align: center; }
+  .heatmap td.name { padding: 0 10px 0 2px; white-space: nowrap; color: var(--ink); font-weight: 500; }
+  .heatmap td.cell { text-align: center; border-radius: 5px; padding: 7px 4px; font-weight: 600; font-family: "IBM Plex Mono", monospace; min-width: 62px; }
+
+  /* incident log */
+  .log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .log-table th { text-align: left; color: var(--ink-3); font-weight: 500; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 8px 8px 0; border-bottom: 1px solid var(--border); }
+  .log-table td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--border-2); vertical-align: top; }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-date { color: var(--ink-2); white-space: nowrap; font-family: "IBM Plex Mono", monospace; font-size: 11px; }
+  .log-headline { font-size: 12px; color: var(--ink); line-height: 1.4; margin-bottom: 5px; max-width: 46ch; }
+  .log-type { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+  .log-attr { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; text-decoration: none; }
+  .log-attr.official { background: var(--ink-2); border-color: var(--ink-2); color: var(--surface); }
+  .log-attr.reported { border-color: var(--ink-2); }
+  .log-attr.claimed { border-style: dashed; border-color: var(--ink-3); color: var(--ink-3); }
+  .log-attr.none { color: var(--ink-3); }
+  .log-more { margin-top: 8px; background: none; border: 1px solid var(--border); border-radius: 5px; color: var(--ink-2); font: inherit; font-size: 11px; padding: 4px 10px; cursor: pointer; }
+  .log-src { color: var(--ink-3); font-size: 11px; white-space: nowrap; }
+  .log-src a { color: var(--ink-3); }
+
+  /* range bars (energy / russia) */
+  .metric-block { margin-bottom: 16px; }
+  .metric-block:last-child { margin-bottom: 0; }
+  .metric-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .metric-name { font-size: 12.5px; font-weight: 600; }
+  .metric-value { font-size: 15px; font-weight: 600; }
+  .metric-deltas { display: flex; gap: 10px; margin-bottom: 6px; }
+  .range-track { position: relative; height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 4px; }
+  .range-fill5y { position: absolute; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .range-now { position: absolute; top: -3px; width: 2px; height: 12px; background: var(--ink); }
+  .range-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* reuse callout */
+  .reuse { margin-top: 20px; padding: 16px 18px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); }
+  .reuse h2 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .reuse p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+  .reuse p + p { margin-top: 6px; }
+  /* footer */
+  .foot {
+    margin-top: 20px; padding: 14px 18px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border-2);
+    font-size: 11.5px; color: var(--ink-3); display: flex; gap: 8px 20px; flex-wrap: wrap; justify-content: space-between;
+  }
+  .foot .foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 980px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .span-8, .span-4, .span-6 { grid-column: span 12; }
+  }
+  @media (max-width: 560px) {
+    .tiles { grid-template-columns: 1fr; }
+    .topbar-right { width: 100%; justify-content: space-between; }
+  }
+
+/* ---- additions for the data-driven build ---- */
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+.demo-banner { position: sticky; top: 0; z-index: 60; background: #fcd34d; color: #1c1300; text-align: center; padding: 9px 16px; font-size: 13px; line-height: 1.4; border-bottom: 1px solid #b45309; }
+.demo-banner strong { letter-spacing: .02em; }
+.demo-banner .demo-sub { display: block; font-size: 11.5px; opacity: .85; }
+.sample-badge { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; color:var(--warn); background:color-mix(in srgb,var(--warn) 14%,transparent); border:1px solid color-mix(in srgb,var(--warn) 35%,transparent); padding:3px 9px; border-radius:999px; }
+.feed-dot.bad { background: var(--crit); }
+.tile-caption { font-size: 11px; color: var(--ink-3); margin-top: 8px; line-height: 1.4; }
+.trend-line { font-size: 12px; margin-top: 8px; color: var(--ink-2); }
+.warn-text { color: var(--warn); }
+.bk-pop { width: 330px; left: auto; right: -14px; max-width: calc(100vw - 32px); }
+@media (max-width: 560px) { .bk-pop { position: fixed; left: 16px; right: 16px; bottom: 16px; top: auto; width: auto; max-width: none; max-height: 70vh; overflow: auto; } }
+.bk-tabs { display:flex; gap:6px; margin-bottom:8px; }
+.bk-tabs button { font: inherit; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2); cursor: pointer; }
+.bk-tabs button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bk-table { width:100%; border-collapse: collapse; font-size: 11px; text-transform:none; letter-spacing:0; }
+.bk-table th { text-align:right; font-weight:500; color:var(--ink-3); font-size:10px; padding:0 0 4px 6px; }
+.bk-table th:first-child, .bk-table td:first-child { text-align:left; padding-left:0; }
+.bk-table td { text-align:right; padding:2.5px 0 2.5px 6px; border-top:1px solid var(--border-2); }
+.bk-table tr.total td { font-weight:600; border-top:1px solid var(--border); }
+.asof { font-size: 10.5px; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-2); line-height: 1.5; }
+.asof a { color: var(--ink-3); text-decoration: underline dotted; }
+.asof .stale { color: var(--warn); font-weight: 600; }
+.inc-badge { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--ink-2); color: var(--ink); font-size: 11px; font-family: "IBM Plex Mono", monospace; flex: none; }
+.inc-badge.ref { background: var(--crit); border-color: var(--crit); color: #ffffff; }
+button.inc-badge { background: transparent; padding: 0; cursor: pointer; }
+button.inc-badge.ref { background: var(--crit); }
+button.inc-badge:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--crit) 35%, transparent); }
+button.inc-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ref-note { font-size: 11.5px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; }
+.ref-note strong { color: var(--ink-2); }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.inv-note { font-size: 10px; color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+.empty-note { font-size:12px; color:var(--ink-3); padding:14px 0; }
+.err-box { margin: 40px auto; max-width: 560px; padding: 18px; border:1px solid var(--crit); border-radius:10px; color:var(--ink); background:var(--surface); }
+.tile-value.smallish { font-size: 26px; }
+#chart-divergence, #chart-tempo, #chart-odds-ts { width:100%; height:auto; }
+</style>
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>DEMO &mdash; MOCK DATA.</strong> Every number, chart and incident on this page is simulated. Nothing here is real market, news or event data.<span class="demo-sub" id="demo-scenario">Hypothetical scenario, for illustration only.</span></div>
+<div class="wrap" id="app" hidden>
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <h1 id="page-title">Risk Monitor</h1>
+      <small id="page-subtitle"></small>
+      <span class="sample-badge" id="sample-badge" hidden>Demo &middot; mock data</span>
+    </div>
+    <div class="topbar-right">
+      <span><span class="live-dot" id="live-dot"></span><span id="live-label">Live</span></span>
+      <span class="mono tabular" id="updated-at">&ndash;</span>
+    </div>
+  </div>
+
+  <div class="status-strip">
+    <div class="feed-dots" id="feed-dots" title="Data health"></div>
+    <div class="status-sep"></div>
+    <div class="summary-line" id="summary-line"></div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile" id="tile-hedging"></div>
+    <div class="tile" id="tile-odds"></div>
+    <div class="tile" id="tile-tempo"></div>
+    <div class="tile" id="tile-basket"></div>
+  </div>
+
+  <div class="panels">
+    <div class="panel span-8">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Prediction-market odds vs. market premium</div>
+          <div class="panel-note" id="div-note">Both shown as standard deviations (&sigma;) from their own trailing average &mdash; not a claim they move one-for-one. Hover to inspect.</div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Clash odds, prediction market (z-score)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--crit)"></span>Conflict basket (z-score)</span>
+        </div>
+      </div>
+      <svg id="chart-divergence" viewBox="0 0 860 280" preserveAspectRatio="none"></svg>
+      <div class="asof" id="asof-div"></div>
+    </div>
+
+    <div class="panel span-4">
+      <div class="panel-head">
+        <div class="panel-title">Event odds board &middot; prediction markets</div>
+        <div class="panel-note">Probabilities implied by prediction-market prices &middot; up to 180 days &middot; 0&ndash;100% scale &middot; hover to inspect</div>
+      </div>
+      <svg id="chart-odds-ts" viewBox="0 0 380 140" preserveAspectRatio="none"></svg>
+      <div class="odds-mini-list" id="odds-mini-list"></div>
+      <div class="asof" id="asof-board"></div>
+    </div>
+
+    <div class="panel span-12">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Cross-asset heatmap</div>
+          <div class="panel-note">Z-score of the move vs the past year's daily moves, scaled to each window &middot; <strong>colour = risk direction</strong>: red is risk-off / conflict premium, blue is risk-on &middot; the number is the actual move, so rows marked <span class="inv-note">&darr; = risk</span> (equities, US 10y yield, EUR/CHF) show a fall in red</div>
+        </div>
+        <div class="legend">
+          <label class="legend-item" id="heat-adj-wrap" style="display:none;cursor:pointer" title="Regress each row on the S&amp;P 500 return and the VIX change over the past year and show what is left"><input type="checkbox" id="heat-adj"> Adjusted for global moves</label>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--div-cold)"></span>Risk-on</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--div-mid)"></span>No move</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--div-hot)"></span>Risk-off / conflict premium</span>
+        </div>
+      </div>
+      <div class="heatmap-scroll"><table class="heatmap" id="heatmap-table"></table></div>
+      <div class="panel-note" id="heat-note"></div>
+      <div class="asof" id="asof-heat"></div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Incident tempo</div>
+          <div class="panel-note">Is a news spike corroborated by the prediction-market odds, or fading on its own &middot; 90 days &middot; numbered circles are entries from the log below; <strong>click one to make it the reference incident</strong> &middot; hover to inspect</div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Article volume (percentile)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--ink-3)"></span>GPR index (percentile)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--cat2)"></span>Clash odds, prediction market (%)</span>
+          <span class="legend-item"><span class="inc-badge ref" style="width:12px;height:12px;"></span>Reference incident</span>
+          <span class="legend-item"><span class="inc-badge" style="width:12px;height:12px;"></span>Logged event</span>
+        </div>
+      </div>
+      <svg id="chart-tempo" viewBox="0 0 640 205" preserveAspectRatio="none"></svg>
+      <div class="stale-note" id="gpr-note"></div>
+      <div class="asof" id="asof-tempo"></div>
+    </div>
+
+    <div class="panel span-6">
+      <div class="panel-head">
+        <div class="panel-title">Incident log</div>
+        <div class="panel-note"><span id="log-scope">Incidents on or against allied states</span> &middot; newest first &middot; <strong>tag = who attributes it to <span id="log-actor">the adversary</span></strong>: Official (a government), Reported (press citing investigators, unconfirmed), Claimed (a party to the war only), None</div>
+      </div>
+      <div style="max-height:260px; overflow-y:auto;"><table class="log-table" id="incident-log"></table></div>
+      <button class="log-more" id="log-more" style="display:none"></button>
+      <div class="ref-note" id="ref-note"></div>
+      <div class="asof" id="asof-log"></div>
+    </div>
+  </div>
+
+  <div class="reuse" role="note">
+    <h2>Built to be reused across conflicts, with minimal work</h2>
+    <p>Everything specific to this conflict &mdash; the page title and instrument names, the basket&rsquo;s channels (any number, any names) and instruments, the heatmap rows, the volatility gauge, the prediction-market contracts, the alert thresholds and the incident log&rsquo;s scope &mdash; lives in one config file, <code>conflict.yaml</code>. The tiles, charts, heatmap, headline sentence and incident log are all generated from it.</p>
+    <p>Pointing the monitor at another theatre (the Taiwan Strait, the Middle East, a new front) is a configuration exercise, not a rebuild: write a new config, supply the matching series, and the same analytics and page apply unchanged.</p>
+  </div>
+
+  <div class="foot">
+    <div id="foot-method"></div>
+    <div class="foot-links" id="foot-links"></div>
+  </div>
+</div>
+<div class="err-box" id="err" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var NAMES = {};   // channel labels, filled from the data (basket.labels, set in conflict.yaml)
+  var MARKET_COLORS = ["var(--accent)", "var(--cat2)", "var(--cat3)", "var(--cat4)", "var(--ink-3)"];
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function shortDate(d) { var x = new Date(d + "T00:00:00Z"); return x.getUTCDate() + " " + MONTHS[x.getUTCMonth()]; }
+  function num(v, nd) { return v == null ? "–" : Number(v).toFixed(nd == null ? 1 : nd); }
+  function sgn(v, nd, unit) { if (v == null) return "–"; var a = Math.abs(v).toFixed(nd == null ? 1 : nd); return (v > 0 ? "+" : v < 0 ? "−" : "") + a + (unit || ""); }
+  function cls(v) { return v == null || v === 0 ? "flat" : v > 0 ? "up" : "down"; }
+  function delta(v, nd, unit, label) { return '<span class="delta ' + cls(v) + ' num tabular">' + sgn(v, nd, unit) + (label ? " " + label : "") + "</span>"; }
+  function ordinal(n) { var r = n % 100; if (r >= 11 && r <= 13) return n + "th"; return n + ({1:"st",2:"nd",3:"rd"}[n % 10] || "th"); }
+  function getJSON(base, name) {
+    return fetch(base + name + ".json", {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(name + ".json: HTTP " + r.status); return r.json(); });
+  }
+
+  // ---------- "as of" + source line ----------
+  var SRC = {}, SAMPLE = false, CONF = {};
+  function srcHtml(keys, url) {
+    if (SAMPLE) return "mock data";
+    return (keys || []).map(function (k) {
+      var s = SRC[k]; if (!s) return "";
+      return s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name) + "</a>" : esc(s.name);
+    }).filter(Boolean).join(", ");
+  }
+  // t may carry age_days / stale / url (tiles); stale data is flagged in the warning colour instead of looking current
+  function asofLine(date, keys, t) {
+    t = t || {};
+    var when = date ? (t.stale ? '<span class="stale">As of ' + shortDate(date) + " &mdash; " + t.age_days + " days old</span>" : "As of " + shortDate(date)) : "No data yet";
+    var src = srcHtml(keys, t.url);
+    return '<div class="asof">' + when + (src ? " &middot; " + (SAMPLE ? src : "Source: " + src) : "") + "</div>";
+  }
+  function setAsof(id, html) { var e = $(id); if (e) e.innerHTML = html; }
+
+  // ---------- svg helpers ----------
+  function segPath(pts) { // pts: [x,y]|null ; breaks the line at nulls
+    var d = "", pen = false;
+    pts.forEach(function (p) { if (!p) { pen = false; return; } d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " "; pen = true; });
+    return d.trim();
+  }
+  function stepPath(pts) {
+    var d = "", prev = null;
+    pts.forEach(function (p) { if (!p) { prev = null; return; } d += prev ? "L" + p[0].toFixed(1) + "," + prev[1].toFixed(1) + " L" + p[0].toFixed(1) + "," + p[1].toFixed(1) + " " : "M" + p[0].toFixed(1) + "," + p[1].toFixed(1) + " "; prev = p; });
+    return d.trim();
+  }
+  function sparkline(svgId, values, color) {
+    var svg = $(svgId); svg.innerHTML = "";
+    if (!values || values.length < 2) return;
+    var w = 220, h = 40, pad = 4, min = Math.min.apply(null, values), max = Math.max.apply(null, values), rg = (max - min) || 1, step = w / (values.length - 1);
+    var pts = values.map(function (v, i) { return [i * step, pad + (h - 2 * pad) - ((v - min) / rg) * (h - 2 * pad)]; });
+    var d = segPath(pts);
+    svg.appendChild(el("path", {d: d + " L" + w + "," + h + " L0," + h + " Z", fill: color, opacity: "0.10", stroke: "none"}));
+    svg.appendChild(el("path", {d: d, fill: "none", stroke: color, "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round"}));
+    var last = pts[pts.length - 1]; svg.appendChild(el("circle", {cx: last[0], cy: last[1], r: 3, fill: color}));
+  }
+  // Hover crosshair + tooltip on a chart with a shared x axis (dates[]) and one linear y scale.
+  function attachHover(svg, cfg) {
+    var innerW = cfg.w - cfg.padL - cfg.padR, innerH = cfg.h - cfg.padT - cfg.padB, n = cfg.dates.length;
+    var group = el("g", {opacity: "0"});
+    var vLine = el("line", {stroke: "var(--ink-3)", "stroke-width": "1", "stroke-dasharray": "2,2", y1: cfg.padT, y2: cfg.padT + innerH, x1: 0, x2: 0});
+    group.appendChild(vLine);
+    var dots = cfg.series.map(function (s) { var c = el("circle", {r: "3.5", fill: s.color, stroke: "var(--surface)", "stroke-width": "1.5"}); group.appendChild(c); return c; });
+    svg.appendChild(group);
+    var host = svg.parentElement; host.style.position = "relative";
+    var tip = document.createElement("div"); tip.className = "chart-tooltip"; host.appendChild(tip);
+    svg.addEventListener("mousemove", function (evt) {
+      var rect = svg.getBoundingClientRect(), mx = (evt.clientX - rect.left) * (cfg.w / rect.width);
+      var idx = Math.max(0, Math.min(n - 1, Math.round(((mx - cfg.padL) / innerW) * (n - 1))));
+      var x = cfg.padL + (idx / (n - 1)) * innerW;
+      vLine.setAttribute("x1", x); vLine.setAttribute("x2", x);
+      var rows = [];
+      cfg.series.forEach(function (s, i) {
+        var v = s.values[idx];
+        if (v == null) { dots[i].setAttribute("opacity", "0"); return; }
+        dots[i].setAttribute("opacity", "1"); dots[i].setAttribute("cx", x);
+        dots[i].setAttribute("cy", cfg.padT + innerH - ((v - cfg.min) / (cfg.max - cfg.min)) * innerH);
+        rows.push('<div class="tt-row"><span class="tt-dot" style="background:' + s.color + '"></span>' + esc(s.label) + ": " + s.format(v) + "</div>");
+      });
+      group.setAttribute("opacity", "1");
+      tip.innerHTML = '<div class="tt-date">' + shortDate(cfg.dates[idx]) + "</div>" + rows.join("") + (cfg.note ? cfg.note(idx) : ""); tip.style.display = "block";
+      var hr = host.getBoundingClientRect(), left = evt.clientX - hr.left + 14, top = evt.clientY - hr.top - 12;
+      if (left + 220 > hr.width) left = evt.clientX - hr.left - 230;
+      tip.style.left = left + "px"; tip.style.top = Math.max(4, top) + "px";
+    });
+    svg.addEventListener("mouseleave", function () { group.setAttribute("opacity", "0"); tip.style.display = "none"; });
+  }
+  function grid(svg, cfg, ticks, fmt) {
+    var innerH = cfg.h - cfg.padT - cfg.padB;
+    ticks.forEach(function (v) {
+      var y = cfg.padT + innerH - ((v - cfg.min) / (cfg.max - cfg.min)) * innerH;
+      svg.appendChild(el("line", {x1: cfg.padL, x2: cfg.w - cfg.padR, y1: y, y2: y, stroke: "var(--border-2)", "stroke-width": "1"}));
+      var t = el("text", {x: 3, y: y + 3, "font-size": "9", fill: "var(--ink-3)", "font-family": "IBM Plex Mono, monospace"}); t.textContent = fmt(v); svg.appendChild(t);
+    });
+  }
+  function xLabels(svg, cfg, dates, count) {
+    var innerW = cfg.w - cfg.padL - cfg.padR;
+    for (var m = 0; m <= count; m++) {
+      var idx = Math.round((m / count) * (dates.length - 1)), x = cfg.padL + (idx / (dates.length - 1)) * innerW;
+      var t = el("text", {x: x, y: cfg.h - 5, "font-size": "9.5", fill: "var(--ink-3)", "text-anchor": m === 0 ? "start" : (m === count ? "end" : "middle")});
+      t.textContent = shortDate(dates[idx]); svg.appendChild(t);
+    }
+  }
+  function xy(cfg, n, i, v) {
+    var innerW = cfg.w - cfg.padL - cfg.padR, innerH = cfg.h - cfg.padT - cfg.padB;
+    return [cfg.padL + (i / (n - 1)) * innerW, cfg.padT + innerH - ((v - cfg.min) / (cfg.max - cfg.min)) * innerH];
+  }
+  function line(svg, cfg, n, values, color, width, opts) {
+    var pts = values.map(function (v, i) { return v == null ? null : xy(cfg, n, i, v); });
+    svg.appendChild(el("path", Object.assign({d: (opts && opts.step ? stepPath : segPath)(pts), fill: "none", stroke: color, "stroke-width": width || 2, "stroke-linejoin": "round"}, opts && opts.attrs || {})));
+    return pts;
+  }
+  function lastVal(values) { for (var i = values.length - 1; i >= 0; i--) if (values[i] != null) return i; return -1; }
+
+  // ---------- header / status strip ----------
+  function renderHeader(S) {
+    $("sample-badge").hidden = !S.sample;
+    if (S.demo && S.demo.scenario) $("demo-scenario").textContent = S.demo.scenario + " (" + shortDate(S.demo.event_date) + "). Fictional; not a real event.";
+    var gen = new Date(S.generated_at);
+    var pad = function (x) { return String(x).padStart(2, "0"); };
+    $("updated-at").textContent = "Updated " + gen.getUTCDate() + " " + MONTHS[gen.getUTCMonth()] + " " + gen.getUTCFullYear() + ", " + pad(gen.getUTCHours()) + ":" + pad(gen.getUTCMinutes()) + " UTC";
+    var ageH = (Date.now() - gen.getTime()) / 3600000, stale = !S.sample && ageH > 2;
+    $("live-label").textContent = S.sample ? "Demo" : (stale ? "Delayed" : "Live");
+    $("live-dot").style.background = S.sample ? "var(--warn)" : (stale ? "var(--warn)" : "var(--good)");
+    if (stale) $("updated-at").innerHTML += ' <span class="warn-text">&middot; data is ' + Math.round(ageH) + "h old</span>";
+    var feeds = S.health.feeds, dots = "";
+    Object.keys(feeds).forEach(function (k) {
+      var f = feeds[k], c = f.status === "live" ? "" : (f.status === "stale" ? " warn" : " bad");
+      dots += '<span class="feed-dot' + c + '" title="' + esc(k + ": " + f.status + (f.last_point ? " (last point " + f.last_point + ")" : "")) + '"></span>';
+    });
+    $("feed-dots").innerHTML = dots + '<strong style="margin-left:2px;">' + S.health.live + "/" + S.health.total + " feeds live</strong>";
+    $("summary-line").textContent = S.headline.sentence || "Not enough data to summarise yet.";
+  }
+
+  // ---------- tiles ----------
+  function renderHedging(t) {
+    var host = $("tile-hedging");
+    if (!t.available) { host.innerHTML = '<div class="tile-label">Cost of hedging</div><div class="tile-sub">Volatility feed unavailable right now.</div>'; return; }
+    host.innerHTML =
+      '<div class="tile-label">Cost of hedging <span>' + esc(t.label) + "</span></div>" +
+      '<div class="tile-value num tabular">' + num(t.value, 1) + "</div>" +
+      '<div class="tile-sub">' + delta(t.d1, 2, "", "1d") + " &middot; " + delta(t.d7, 2, "", "1w") + "</div>" +
+      '<div class="pct-track"><div class="pct-fill" style="width:' + t.percentile + '%"></div></div>' +
+      '<div class="gauge-labels"><span>0 cheap</span><span>' + ordinal(t.percentile) + " pct of past year</span><span>100 costly</span></div>" +
+      '<svg class="spark" id="spark-hedge" viewBox="0 0 220 40" preserveAspectRatio="none"></svg>' +
+      '<div class="tile-caption">' + esc(t.caption) + "</div>" + asofLine(t.date, t.sources, t);
+    sparkline("spark-hedge", t.spark.map(function (p) { return p[1]; }), "var(--accent)");
+  }
+  function renderOdds(t) {
+    var host = $("tile-odds");
+    if (!t.available) { host.innerHTML = '<div class="tile-label">Clash odds <span>prediction market</span></div><div class="tile-sub">Odds feed unavailable right now.</div>'; return; }
+    host.innerHTML =
+      '<div class="tile-label">Clash odds <span>prediction market</span></div>' +
+      '<div class="tile-value num tabular">' + num(t.value, 0) + "%</div>" +
+      '<div class="tile-sub">Prediction market: ' + esc(t.question.replace(/\?$/, "")) + "<br>" + delta(t.d1_pp, 1, "pp", "1d") + " &middot; " + delta(t.d7_pp, 1, "pp", "1w") + "</div>" +
+      '<svg class="spark" id="spark-odds" viewBox="0 0 220 40" preserveAspectRatio="none"></svg>' +
+      '<div class="tile-caption">Traded volume $' + (t.volume_usd >= 1e6 ? (t.volume_usd / 1e6).toFixed(1) + "M" : Math.round(t.volume_usd / 1e3) + "K") + (t.thin ? ' &middot; <span class="warn-text">thin market, can be moved by one trader</span>' : "") + "</div>" + asofLine(t.date, t.sources, t);
+    sparkline("spark-odds", t.spark.map(function (p) { return p[1]; }), "var(--accent)");
+  }
+  function renderTempo(t, H) {
+    var host = $("tile-tempo");
+    if (!t.available) { host.innerHTML = '<div class="tile-label">Incident tempo <span>media volume</span></div><div class="tile-sub">Article-volume feed unavailable right now.</div>'; return; }
+    var band = H.thresholds.tempo_normal_band, p = t.percentile;
+    var word = p > band[0] && p < band[1] ? "Normal for the past year" : (p >= band[1] ? "Busier than " + p + "% of the past year's days" : "Quieter than " + (100 - p) + "% of the past year's days");
+    var tr = t.trend, arrow = tr.label === "rising" ? "↑ coverage rising" : tr.label === "easing" ? "↓ coverage easing" : "→ coverage steady";
+    host.innerHTML =
+      '<div class="tile-label">Incident tempo <span>media volume</span></div>' +
+      '<div class="tile-value num tabular">' + ordinal(p) + " pct</div>" +
+      '<div class="tile-sub">' + word + "</div>" +
+      '<div class="pct-track"><div class="pct-fill" style="width:' + p + '%"></div></div>' +
+      '<div class="gauge-labels"><span>0 quiet</span><span>100 extreme</span></div>' +
+      '<div class="trend-line"><strong>' + arrow + "</strong> " + (tr.label === "steady" ? "" : '<span class="num tabular">' + sgn(tr.pct, 0, "%") + "</span> ") + "vs the prior week</div>" +
+      '<div class="tile-caption">' + esc(CONF.tempo_description || "Article count") + ", adjusted for day of week. Trend: " + esc(tr.basis) + ".</div>" + asofLine(t.date, t.sources, t);
+  }
+  // ---------- reference incident ----------
+  // The reference incident is the one the "since incident" numbers (basket tile, heatmap column) are measured from, and the one drawn red.
+  // The data file flags a default; viewers can pick any logged incident. REF is an index into the incident list (newest first).
+  var DATA = {}, REF = null, DEFAULT_REF = null, REFWIN = 90;
+  // Only incidents with precomputed numbers (the last REFWIN days, plus the analyst's default) can be chosen as the reference.
+  function isSelectable(i) {
+    var o = DATA.S && DATA.S.tiles.basket && DATA.S.tiles.basket.since_options, r = DATA.I && DATA.I.incidents[i];
+    return !!(o && r && o[r.date]);
+  }
+  function badgeHtml(i, num) {
+    if (!isSelectable(i)) return "<span class='inc-badge' title='Older than " + REFWIN + " days: it cannot be selected as the reference incident'>" + num + "</span>";
+    return "<button type='button' class='inc-badge" + (i === REF ? " ref" : "") + "' data-i='" + i + "' aria-pressed='" + (i === REF) + "' title='" + (i === REF ? "Reference incident (click to reset to default)" : "Click to make this the reference incident") + "'>" + num + "</button>";
+  }
+  function refDate() { return REF != null && DATA.I && DATA.I.incidents[REF] ? DATA.I.incidents[REF].date : null; }
+  function basketView(t) {
+    var d = refDate(), o = d && t.since_options && t.since_options[d];
+    if (!o) return Object.assign({}, t, {since_incident_pct: null, since_incident: null});
+    return Object.assign({}, t, {since_incident_pct: o.pct, since_incident: d, breakdown: Object.assign({}, t.breakdown, {since_incident: o.breakdown})});
+  }
+  function heatView(H) {
+    var d = refDate();
+    var rows = H.rows.map(function (r) {
+      var s = d && r.since && r.since[d];
+      return Object.assign({}, r, {z: r.z.slice(0, 3).concat([s ? s[0] : null]), z_adj: r.z_adj ? r.z_adj.slice(0, 3).concat([s ? s[1] : null]) : null});
+    });
+    return Object.assign({}, H, {rows: rows, since_incident: d});
+  }
+  function setRef(i) { REF = (REF === i ? DEFAULT_REF : i); redrawRef(); }
+  function redrawRef() {
+    renderBasket(DATA.S.tiles.basket); drawHeatmap(DATA.H); drawTempo(DATA.C, DATA.S, DATA.I.incidents); drawLog(DATA.I, DATA.S.sample);
+    var n = incNumbers(DATA.I.incidents), note = $("ref-note");
+    if (REF == null) { note.innerHTML = "No reference incident set. Click an incident number (last " + REFWIN + " days) to measure the &ldquo;since incident&rdquo; numbers from it."; return; }
+    var r = DATA.I.incidents[REF];
+    note.innerHTML = "<strong>Reference incident: #" + n[REF] + " &middot; " + esc(r.date) + "</strong> (" + (REF === DEFAULT_REF ? "default" : "your choice") + "). The basket&rsquo;s and heatmap&rsquo;s &ldquo;since incident&rdquo; numbers are measured from the close before that date, so the incident day&rsquo;s own reaction is included. Click any incident number from the last " + REFWIN + " days, in the log or on the chart, to change it" +
+      (REF !== DEFAULT_REF && DEFAULT_REF != null ? ' &middot; <button type="button" class="link-btn" id="ref-reset">reset to default</button>' : "") + ".";
+    var rb = $("ref-reset"); if (rb) rb.onclick = function () { REF = DEFAULT_REF; redrawRef(); };
+  }
+  var bkDocHandler = null;
+  function renderBasket(t, W) {
+    t = basketView(t);
+    var host = $("tile-basket");
+    if (!t.available) { host.innerHTML = '<div class="tile-label">Conflict basket</div><div class="tile-sub">Basket unavailable right now.</div>'; return; }
+    var hasSince = t.since_incident_pct != null, big = hasSince ? t.since_incident_pct : t.d7_pct;
+    var bk = t.breakdown.d7, exLine = bk && bk.ex_channel_pct != null ? '<div class="basket-row"><span class="k">1 week, excl. ' + esc((NAMES[bk.ex_channel] || bk.ex_channel).toLowerCase()) + '</span><span class="v ' + cls(bk.ex_channel_pct) + ' delta num tabular">' + sgn(bk.ex_channel_pct, 1, "%") + "</span></div>" : "";
+    host.innerHTML =
+      '<div class="tile-label"><span class="tile-label-left">Conflict basket <span class="info-wrap" id="basket-info-wrap" tabindex="0"><span class="info-btn">i</span><div class="weight-pop bk-pop" id="bk-pop"></div></span></span><span>' + t.n_channels + " channels</span></div>" +
+      '<div class="tile-value num tabular delta ' + cls(big) + '">' + sgn(big, 1, "%") + "</div>" +
+      '<div class="tile-sub">' + (hasSince ? "Since reference incident (" + shortDate(t.since_incident) + ")" : "Over the last 7 days") + "</div>" +
+      '<div class="basket-rows"><div class="basket-row"><span class="k">1 day</span><span class="v delta ' + cls(t.d1_pct) + ' num tabular">' + sgn(t.d1_pct, 1, "%") + "</span></div>" +
+      (hasSince ? '<div class="basket-row"><span class="k">1 week</span><span class="v delta ' + cls(t.d7_pct) + ' num tabular">' + sgn(t.d7_pct, 1, "%") + "</span></div>" : "") + exLine + "</div>" +
+      (t.missing && t.missing.length ? '<div class="tile-caption warn-text">Some inputs are stale and excluded: ' + esc(t.missing.join(", ")) + "</div>" : "") + asofLine(t.date, t.sources, t);
+    var pop = $("bk-pop"), active = "d7";
+    function drawPop() {
+      var b = t.breakdown[active], rows = (b && b.rows) || [];
+      var html = '<div class="bk-tabs">' + [["d1", "1 day"], ["d7", "1 week"], ["since_incident", "Since incident"]].map(function (x) {
+        return '<button type="button" data-w="' + x[0] + '" class="' + (x[0] === active ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</div>";
+      if (!rows.length) html += '<div class="empty-note">No breakdown for this window yet.</div>';
+      else {
+        html += '<table class="bk-table"><tr><th>Channel</th><th>Own move</th><th>Adds to basket</th></tr>';
+        rows.forEach(function (r) { html += "<tr><td>" + esc(NAMES[r.channel] || r.channel) + ' <span style="color:var(--ink-3)">&times;' + num(t.risk_scale[r.channel], 1) + "</span></td><td class='num tabular'>" + sgn(r.actual_pct, 1, "%") + "</td><td class='num tabular'>" + sgn(r.contribution_pct, 2, "") + "</td></tr>"; });
+        html += "<tr class='total'><td>Basket</td><td></td><td class='num tabular'>" + sgn(b.total_pct, 2, "") + "</td></tr>";
+        if (b.ex_channel_pct != null) html += "<tr><td>Excluding " + esc((NAMES[b.ex_channel] || b.ex_channel).toLowerCase()) + "</td><td></td><td class='num tabular'>" + sgn(b.ex_channel_pct, 2, "") + "</td></tr>";
+        html += "</table>";
+      }
+      html += '<div class="weight-note">Each channel is rescaled to the average channel volatility (the &times; figure, capped at ' + "3" + "), then all channels are weighted equally, so no single sector dominates the moves. Own move = the channel&rsquo;s actual move; Adds to basket = its share of the basket&rsquo;s % move (they sum to the total). The basket describes what moved, not why.</div>";
+      pop.innerHTML = html;
+      Array.prototype.forEach.call(pop.querySelectorAll("button"), function (btn) { btn.addEventListener("click", function (e) { e.stopPropagation(); active = btn.getAttribute("data-w"); drawPop(); }); });
+    }
+    drawPop();
+    var wrap = $("basket-info-wrap");
+    if (bkDocHandler) document.removeEventListener("click", bkDocHandler);
+    bkDocHandler = function (e) { if (wrap.contains(e.target)) wrap.classList.toggle("open"); else wrap.classList.remove("open"); };
+    document.addEventListener("click", bkDocHandler);
+  }
+
+  // ---------- charts ----------
+  function drawDivergence(o) {
+    var svg = $("chart-divergence"); svg.innerHTML = "";
+    if (!o.available) { $("div-note").textContent = "Not enough overlapping history for the odds and basket yet."; return; }
+    var dates = o.series.map(function (r) { return r[0]; }), oz = o.series.map(function (r) { return r[1]; }), bz = o.series.map(function (r) { return r[2]; });
+    var absMax = Math.max.apply(null, oz.concat(bz).map(Math.abs)), bound = Math.ceil(absMax * 10) / 10 + 0.3;
+    var cfg = {w: 860, h: 280, padL: 38, padR: 10, padT: 14, padB: 26, min: -bound, max: bound}, n = dates.length;
+    $("div-note").innerHTML = "Both as standard deviations (&sigma;) from their own average, " + esc(o.caption.replace(/^z-score /, "")) + " &mdash; not a claim they move one-for-one. Hover to inspect.";
+    grid(svg, cfg, [-bound, -bound / 2, 0, bound / 2, bound], function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + "σ"; });
+    xLabels(svg, cfg, dates, 6);
+    var op = line(svg, cfg, n, oz, "var(--accent)", 2), bp = line(svg, cfg, n, bz, "var(--crit)", 2);
+    [[op, "var(--accent)"], [bp, "var(--crit)"]].forEach(function (x) { var l = x[0][x[0].length - 1]; svg.appendChild(el("circle", {cx: l[0], cy: l[1], r: 3.5, fill: x[1]})); });
+    var f = function (v) { return sgn(v, 2, "σ"); };
+    attachHover(svg, Object.assign({dates: dates, series: [{label: "Clash odds", color: "var(--accent)", values: oz, format: f}, {label: "Conflict basket", color: "var(--crit)", values: bz, format: f}]}, cfg));
+  }
+  function drawBoard(board) {
+    var svg = $("chart-odds-ts"); svg.innerHTML = ""; var list = $("odds-mini-list"); list.innerHTML = "";
+    if (!board.length) { list.innerHTML = '<div class="empty-note">Odds feed unavailable right now.</div>'; return; }
+    var set = {}; board.forEach(function (m) { m.series.forEach(function (p) { set[p[0]] = 1; }); });
+    var dates = Object.keys(set).sort().slice(-180), n = dates.length, cfg = {w: 380, h: 140, padL: 26, padR: 10, padT: 10, padB: 16, min: 0, max: 100};
+    grid(svg, cfg, [0, 25, 50, 75, 100], function (v) { return v; });
+    var series = [];
+    board.forEach(function (m, i) {
+      var map = {}; m.series.forEach(function (p) { map[p[0]] = p[1]; });
+      var vals = dates.map(function (d) { return map[d] == null ? null : map[d]; }), color = MARKET_COLORS[i % MARKET_COLORS.length];
+      var pts = line(svg, cfg, n, vals, color, 1.5), li = lastVal(pts.map(function (p) { return p ? 1 : null; }));
+      if (li >= 0) svg.appendChild(el("circle", {cx: pts[li][0], cy: pts[li][1], r: 2.5, fill: color}));
+      series.push({label: m.question.replace(/\?$/, ""), color: color, values: vals, format: function (v) { return v.toFixed(1) + "%"; }});
+      var row = document.createElement("div"); row.className = "odds-mini-row";
+      row.innerHTML = '<div class="odds-mini-top"><span class="odds-mini-dot" style="background:' + color + '"></span><span class="odds-mini-name"><a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.question.replace(/\?$/, "")) + "</a></span>" +
+        '<span class="odds-mini-val num tabular">' + num(m.value, 0) + "%</span></div>" +
+        '<div class="odds-mini-deltas">' + delta(m.d1_pp, 1, "pp", "1d") + delta(m.d7_pp, 1, "pp", "7d") +
+        '<span style="color:var(--ink-3)">$' + (m.volume_usd >= 1e6 ? (m.volume_usd / 1e6).toFixed(1) + "M" : Math.round(m.volume_usd / 1e3) + "K") + (m.thin ? " · thin" : "") + "</span></div>";
+      list.appendChild(row);
+    });
+    xLabels(svg, cfg, dates, 4);
+    attachHover(svg, Object.assign({dates: dates, series: series}, cfg));
+  }
+  function cssColor(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    var m = /^#([0-9a-f]{6})$/i.exec(v); if (!m) return fallback.match(/\d+/g).map(Number);
+    return [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)];
+  }
+  // Colours come from the theme variables (so dark mode gets dark mid-tones); text colour is picked for contrast against the cell.
+  function zCell(z) {
+    var cold = cssColor("--div-cold", "42,93,158"), hot = cssColor("--div-hot", "200,55,47"), mid = cssColor("--div-mid", "231,229,223");
+    var t = Math.max(-1, Math.min(1, z / 3)), k = Math.abs(t), tgt = t < 0 ? cold : hot;
+    var c = mid.map(function (m, i) { return Math.round(m + (tgt[i] - m) * k); });
+    var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+    return {bg: "rgb(" + c.join(",") + ")", fg: lum > 0.58 ? "#10141a" : "#ffffff"};
+  }
+  var heatAdjusted = false;
+  function drawHeatmap(H) {
+    var table = $("heatmap-table"); table.innerHTML = "";
+    H = heatView(H);
+    var canAdj = !!(H.adjusted && H.adjusted.available), adjOn = canAdj && heatAdjusted;
+    $("heat-adj-wrap").style.display = canAdj ? "" : "none";
+    var rowsAll = H.rows.map(function (r) { return adjOn ? Object.assign({}, r, {z: r.z_adj || [null, null, null, null]}) : r; });
+    if (adjOn) rowsAll = rowsAll.filter(function (r) { return r.z_adj; });
+    H = Object.assign({}, H, {rows: rowsAll});
+    var showSince = H.since_incident && H.rows.some(function (r) { return r.z[3] != null; }), cols = H.columns.slice(0, showSince ? 4 : 3);
+    var head = "<tr><th>Instrument</th>" + cols.map(function (c, i) { return "<th class='col'>" + (i === 3 ? "Since incident (" + shortDate(H.since_incident) + ")" : c) + "</th>"; }).join("") + "</tr>";
+    var body = H.rows.map(function (r) {
+      return "<tr><td class='name'>" + esc(r.name) + ((r.risk_sign || 1) < 0 ? " <span class='inv-note' title='A fall in this instrument is the risk-off signal'>&darr; = risk</span>" : "") + "</td>" + cols.map(function (c, i) {
+        var z = r.z[i]; if (z == null) return "<td class='cell num tabular' style='color:var(--ink-3)'>–</td>";
+        var sg = r.risk_sign || 1, c = zCell(z * sg); return "<td class='cell num tabular' title='" + esc(r.name + ": " + sgn(z, 1, "σ") + (z * sg > 0.05 ? " (risk-off direction)" : z * sg < -0.05 ? " (risk-on direction)" : "")) + "' style='background:" + c.bg + ";color:" + c.fg + "'>" + sgn(z, 1, "σ") + "</td>"; }).join("") + "</tr>"; }).join("");
+    table.innerHTML = head + body;
+    $("heat-note").textContent = adjOn ? "Adjusted: each row's move minus the part explained by " + (H.adjusted.factors || []).join(" and ") + " (trailing-year regression), scored against the leftover daily noise. Volatility benchmarks are left out. A day's US move can still show up in European rows the next day." : "";
+  }
+  // Incident numbers are chronological (1 = oldest of the logged incidents); same-day entries are numbered so the log (newest first) always reads in descending order.
+  function incNumbers(list) {
+    var asc = list.map(function (r, i) { return {r: r, i: i}; }).sort(function (a, b) { return a.r.date < b.r.date ? -1 : a.r.date > b.r.date ? 1 : b.i - a.i; });
+    var nums = []; asc.forEach(function (o, k) { nums[o.i] = k + 1; });
+    return nums;
+  }
+  function drawTempo(C, S, incs) {
+    var svg = $("chart-tempo"); svg.innerHTML = ""; var T = C.tempo, pct = T.percentile;
+    if (!pct.length) { $("gpr-note").textContent = "Not enough article-volume history yet."; return; }
+    // Calendar-true x axis: one slot per DAY from first to last date, so a gap keeps its real width instead of collapsing
+    var pm = {}; pct.forEach(function (p) { pm[p[0]] = p[1]; });
+    var dates = [], dd = new Date(pct[0][0] + "T00:00:00Z"), end = new Date(pct[pct.length - 1][0] + "T00:00:00Z");
+    for (; dd <= end; dd = new Date(dd.getTime() + 86400000)) dates.push(dd.toISOString().slice(0, 10));
+    var n = dates.length, cfg = {w: 640, h: 205, padL: 30, padR: 12, padT: 42, padB: 18, min: 0, max: 100}, step = (cfg.w - cfg.padL - cfg.padR) / (n - 1);
+    var tv = dates.map(function (d) { return pm[d] == null ? null : pm[d]; }), excl = T.excluded || {};
+    grid(svg, cfg, [0, 25, 50, 75, 100], function (v) { return v; });
+    xLabels(svg, cfg, dates, 4);
+    // shaded band over every missing stretch
+    var nGap = 0, i = 0;
+    while (i < n) {
+      if (tv[i] == null) {
+        var j = i; while (j + 1 < n && tv[j + 1] == null) j++;
+        var x0 = cfg.padL + i * step - step / 2, x1 = cfg.padL + j * step + step / 2;
+        svg.appendChild(el("rect", {x: Math.max(cfg.padL, x0), y: cfg.padT, width: Math.min(cfg.w - cfg.padR, x1) - Math.max(cfg.padL, x0), height: cfg.h - cfg.padT - cfg.padB, fill: "var(--surface-2)", opacity: "0.9"}));
+        nGap += j - i + 1; i = j + 1;
+      } else i++;
+    }
+    var tpts = tv.map(function (v, k) { return v == null ? null : xy(cfg, n, k, v); }), base = cfg.h - cfg.padB;
+    // area under each continuous stretch only
+    var seg = [];
+    tpts.forEach(function (p, k) { if (p) seg.push(p); if ((!p || k === n - 1) && seg.length) { svg.appendChild(el("path", {d: segPath(seg) + " L" + seg[seg.length - 1][0] + "," + base + " L" + seg[0][0] + "," + base + " Z", fill: "var(--accent)", opacity: "0.10"})); seg = []; } });
+    svg.appendChild(el("path", {d: segPath(tpts), fill: "none", stroke: "var(--accent)", "stroke-width": "1.5"}));
+    // dashed bridge across each gap: shows the line is NOT continuous there, and invents no values
+    var prev = -1;
+    tpts.forEach(function (p, k) { if (!p) return; if (prev >= 0 && k - prev > 1) svg.appendChild(el("path", {d: "M" + tpts[prev][0].toFixed(1) + "," + tpts[prev][1].toFixed(1) + " L" + p[0].toFixed(1) + "," + p[1].toFixed(1), fill: "none", stroke: "var(--accent)", "stroke-width": "1.5", "stroke-dasharray": "3,3", opacity: "0.8"})); prev = k; });
+    // GPR: hold the last print flat (step), dashed tail after the last update; nothing is interpolated or invented
+    var gv = null, note = "";
+    if (T.gpr && T.gpr.available) {
+      var gm = {}; T.gpr.series.forEach(function (p) { gm[p[0]] = p[1]; });
+      var cur = null, freshIdx = -1; gv = dates.map(function (d, k) { if (gm[d] != null) { cur = gm[d]; freshIdx = k; } return cur; });
+      var gpts = gv.map(function (v, k) { return v == null ? null : xy(cfg, n, k, v); });
+      svg.appendChild(el("path", {d: stepPath(gpts.slice(0, freshIdx + 1)), fill: "none", stroke: "var(--ink-3)", "stroke-width": "1.25"}));
+      if (freshIdx < n - 1) svg.appendChild(el("path", {d: stepPath(gpts.slice(Math.max(0, freshIdx))), fill: "none", stroke: "var(--ink-3)", "stroke-width": "1.25", "stroke-dasharray": "4,3"}));
+      note = "GPR last updated " + shortDate(T.gpr.last_updated) + (T.gpr.stale ? ' — <span class="warn-text">the weekly update is late</span>; the line holds flat and dashes until it lands.' : "; the series is published weekly (Mondays), so the dashed tail is normal. Next update expected " + shortDate(T.gpr.next_update_expected) + ".");
+    }
+    var om = {}; (T.odds || []).forEach(function (p) { om[p[0]] = p[1]; });
+    var ov = dates.map(function (d) { return om[d] == null ? null : om[d]; });
+    var opts = line(svg, cfg, n, ov, "var(--cat2)", 1.25);
+    var gapNote = nGap ? '<span class="stale-dot"></span><span><strong>' + nGap + ' day' + (nGap > 1 ? "s" : "") + ' with no usable article data</strong> (shaded; the dashed blue line only joins the points either side, nothing is estimated). The feed has no rows for these days.</span>' : "";
+    $("gpr-note").innerHTML = (gapNote ? gapNote + "<br>" : "") + '<span class="stale-dot"></span><span>' + (note || "GPR series unavailable.") + "</span>";
+    var ser = [{label: "Tempo", color: "var(--accent)", values: tv, format: function (v) { return ordinal(v) + " pct"; }}];
+    if (gv) ser.push({label: "GPR", color: "var(--ink-3)", values: gv, format: function (v) { return ordinal(v) + " pct"; }});
+    ser.push({label: "Clash odds", color: "var(--cat2)", values: ov, format: function (v) { return v.toFixed(1) + "%"; }});
+    // incident markers: numbered circles on top, dashed line down to the axis; red = reference incident, click to change; nearby ones are staggered
+    var nums = incNumbers(incs || []), idxOf = {}; dates.forEach(function (d, k) { idxOf[d] = k; });
+    var mk = [], prevX = -99, prevRow = 1;
+    (incs || []).map(function (r, i) { return {r: r, num: nums[i], k: idxOf[r.date], i: i}; })
+      .filter(function (m) { return m.k != null; })
+      .sort(function (a, b) { return a.num - b.num; })
+      .forEach(function (m, q, arr) {
+        var x = cfg.padL + m.k * step, row = 0, dx = 0;
+        if (q > 0 && arr[q - 1].k === m.k) { dx = 9; mk[q - 1].dx = -9; }
+        else if (x - prevX < 19 && prevRow === 0) row = 1;
+        mk.push({x: x, row: row, dx: dx, num: m.num, k: m.k, r: m.r, i: m.i}); prevX = x; prevRow = row;
+      });
+    mk.forEach(function (m) {
+      var cy = 14 + m.row * 19, isRef = m.i === REF;
+      svg.appendChild(el("line", {x1: m.x, x2: m.x, y1: cy + 9, y2: cfg.h - cfg.padB, stroke: isRef ? "var(--crit)" : "var(--ink-3)", "stroke-width": "1", "stroke-dasharray": "3,3", opacity: "0.75"}));
+      var circ = el("circle", {cx: m.x + m.dx, cy: cy, r: 9, fill: isRef ? "var(--crit)" : "var(--surface)", stroke: isRef ? "var(--crit)" : "var(--ink-2)", "stroke-width": "1.5"});
+      svg.appendChild(circ);
+      var t = el("text", {x: m.x + m.dx, y: cy + 4, "text-anchor": "middle", "font-size": "11", fill: isRef ? "#ffffff" : "var(--ink)", "font-family": "IBM Plex Mono, monospace"}); t.textContent = m.num; svg.appendChild(t);
+      var pick = isSelectable(m.i);
+      if (pick) [circ, t].forEach(function (node) {
+        node.style.cursor = "pointer"; node.setAttribute("role", "button");
+        node.addEventListener("click", function (ev) { ev.stopPropagation(); setRef(m.i); });
+      });
+      var tt = el("title", {}); tt.textContent = !pick ? "Cannot be selected as the reference incident" : isRef ? "Reference incident (click to reset to default)" : "Click to make this the reference incident"; circ.appendChild(tt);
+    });
+    attachHover(svg, Object.assign({dates: dates, series: ser, note: function (idx) {
+      var extra = mk.filter(function (m) { return m.k === idx; }).map(function (m) { return '<div class="tt-row" style="white-space:normal;max-width:240px">#' + m.num + " " + esc(m.r.country) + " (" + esc(m.r.type) + "): " + esc(m.r.headline) + "</div>"; }).join("");
+      return (tv[idx] == null ? '<div class="tt-row" style="color:var(--tooltip-muted)">Tempo: ' + esc(excl[dates[idx]] || "no usable data") + "</div>" : "") + extra;
+    }}, cfg));
+  }
+  var logShowAll = false, LOG_DEFAULT = 10;
+  var ATTR = {official: "Official", reported: "Reported", claimed: "Claimed", none: "None"};
+  function drawLog(I, sample) {
+    var table = $("incident-log"); table.innerHTML = "";
+    if (!I.incidents.length) { table.innerHTML = '<tr><td class="empty-note">No incidents logged yet. This log is curated by hand from verified reports.</td></tr>'; $("log-more").style.display = "none"; return; }
+    var nums = incNumbers(I.incidents), n = I.incidents.length, shown = logShowAll ? n : Math.min(n, LOG_DEFAULT);
+    table.innerHTML = "<tr><th>#</th><th>Date</th><th>Event</th><th>Type</th><th>Attribution</th><th>Source</th></tr>" + I.incidents.slice(0, shown).map(function (r, i) {
+      var at = ATTR[r.attribution] ? r.attribution : null, tip = esc(r.attribution_note || "");
+      var tag = at ? (r.attribution_url ? "<a class='log-attr " + at + "' href='" + esc(r.attribution_url) + "' target='_blank' rel='noopener' title='" + tip + "'>" : "<span class='log-attr " + at + "' title='" + tip + "'>") + ATTR[at] + (r.attribution_url ? "</a>" : "</span>") : "";
+      return "<tr><td>" + badgeHtml(i, nums[i]) + "</td><td class='log-date'>" + esc(r.date) + "</td><td><div class='log-headline'><strong>" + esc(r.country) + "</strong> — " + esc(r.headline) + "</div></td><td><span class='log-type'>" + esc(r.type) + "</span></td><td>" + tag + "</td><td class='log-src'>" +
+        (r.url && r.url !== "#" ? "<a href='" + esc(r.url) + "' target='_blank' rel='noopener'>" + esc(r.source) + "</a>" : esc(r.source || "")) + "</td></tr>"; }).join("");
+    Array.prototype.forEach.call(table.querySelectorAll("button.inc-badge"), function (b) { b.addEventListener("click", function () { setRef(+b.getAttribute("data-i")); }); });
+    var more = $("log-more");
+    if (n > LOG_DEFAULT) { more.style.display = ""; more.textContent = logShowAll ? "Show latest " + LOG_DEFAULT : "Show all " + n; more.onclick = function () { logShowAll = !logShowAll; drawLog(I, sample); }; }
+    else more.style.display = "none";
+  }
+  function renderFooter(S) {
+    var th = S.headline.thresholds;
+    $("foot-method").innerHTML = (S.sample ? "<strong>Demo &mdash; mock data.</strong> Every number on this page is simulated and exists only to demonstrate the layout and method; it is not real market, news or event data, and the scenario is hypothetical. " : "") +
+      "Method: the headline sentence reports what moved, not why. Prediction-market clash odds count as flat if the 7-day change is under " + th.odds_flat_logit + " in log-odds (about ±4pp at 25%, ±1.9pp at 10%); the basket counts as flat within ±" + th.basket_flat_pct + "% over 7 days; incident tempo reads &ldquo;normal&rdquo; between the " + ordinal(th.tempo_normal_band[0]) + " and " + ordinal(th.tempo_normal_band[1]) + " percentile. Not investment advice &mdash; for information only.";
+    $("foot-links").innerHTML = "<span>Demo build: every series is produced by a seeded generator in this repository; no market, news or event data is used or redistributed.</span>";
+  }
+
+  // ---------- boot ----------
+  var base = new URLSearchParams(location.search).get("data") || "data/";
+  if (base.slice(-1) !== "/") base += "/";
+  Promise.all(["summary", "charts", "heatmap", "incidents"].map(function (n) { return getJSON(base, n); })).then(function (r) {
+    var S = r[0], C = r[1], H = r[2], I = r[3];
+    DATA = {S: S, C: C, H: H, I: I}; REFWIN = (S.reference && S.reference.window_days) || 90; DEFAULT_REF = I.incidents.findIndex(function (r) { return r.reference; }); if (DEFAULT_REF < 0) DEFAULT_REF = null; REF = DEFAULT_REF;
+    SRC = S.sources || {}; SAMPLE = !!S.sample; CONF = S.conflict || {}; NAMES = (S.tiles.basket && S.tiles.basket.labels) || {};
+    if (CONF.title) { $("page-title").textContent = CONF.title; document.title = CONF.title + " · DEMO (mock data)"; }
+    $("page-subtitle").textContent = CONF.subtitle || "";
+    if (CONF.incident_scope) $("log-scope").textContent = CONF.incident_scope;
+    if (CONF.incident_actor) $("log-actor").textContent = CONF.incident_actor;
+    renderHeader(S); renderHedging(S.tiles.hedging); renderOdds(S.tiles.odds); renderTempo(S.tiles.tempo, S.headline); renderBasket(S.tiles.basket);
+    drawDivergence(C.odds_vs_basket); drawBoard(C.event_board); drawHeatmap(H); $("heat-adj").addEventListener("change", function (e) { heatAdjusted = e.target.checked; drawHeatmap(H); }); drawTempo(C, S, I.incidents); drawLog(I, S.sample); redrawRef(); renderFooter(S);
+    var last = function (a) { return a && a.length ? a[a.length - 1][0] : null; }, bk = S.tiles.basket.sources || [];
+    setAsof("asof-div", asofLine(last(C.odds_vs_basket.series), ["odds"].concat(bk), {}));
+    var bd = C.event_board.map(function (m) { return last(m.series); }).filter(Boolean).sort();
+    setAsof("asof-board", asofLine(bd.length ? bd[bd.length - 1] : null, ["odds"], {}));
+    var hd = H.data_through ? asofLine(H.data_through, H.sources, {}) : asofLine(null, [], {});
+    if (H.oldest_point && H.oldest_point !== H.data_through && !SAMPLE) hd = hd.replace("</div>", " &middot; slowest instrument: " + shortDate(H.oldest_point) + "</div>");
+    setAsof("asof-heat", hd);
+    setAsof("asof-tempo", asofLine(last(C.tempo.percentile), ["media", "gpr", "odds"], {}));
+    setAsof("asof-log", I.incidents.length ? "Fictional scenario entries, not real events &middot; latest entry " + shortDate(I.incidents[0].date) : "Fictional scenario entries");
+    $("app").hidden = false;
+    if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { drawHeatmap(H); });
+  }).catch(function (e) {
+    var b = $("err"); b.hidden = false;
+    b.innerHTML = "<strong>Couldn't load the dashboard data.</strong><br>" + esc(e.message) + "<br><span style='color:var(--ink-3);font-size:12px'>Looking for JSON in <code>" + esc(base) + "</code>. Locally, serve the repo folder over http (see README.md).</span>";
+  });
+})();
+</script>
+</body>
+</html>

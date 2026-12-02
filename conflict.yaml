@@ -1,0 +1,106 @@
+# Everything conflict-specific lives here. Copy the repo and edit only this file to track another conflict.
+# DEMO CONFIGURATION: the instruments below are the ones the product tracks; in this repository every value
+# is produced by pipeline/scenario.py (simulated), never fetched.
+conflict:
+  name: Russia–NATO
+
+  # Page text that names the conflict. Change these to retitle the dashboard.
+  title: Russia–NATO Risk Monitor
+  subtitle: Escalation & market pricing
+  tempo_description: Article count for Russia + NATO + drone/sabotage/airspace/cyber
+  incident_log:
+    scope: Incidents on or against NATO states
+    actor: Russia                  # the incident log's attribution tags say who attributes an incident to this actor
+
+  # Display names for every instrument and feed shown on the page (anything missing falls back to its ticker).
+  names:
+    RHM.DE: Rheinmetall
+    BA.L: BAE Systems
+    HO.PA: Thales
+    LDO.MI: Leonardo
+    SAAB-B.ST: Saab
+    KOG.OL: Kongsberg
+    ^STOXX50E: Euro Stoxx 50
+    ^STOXX: STOXX 600
+    ^VIX: VIX
+    ^GSPC: S&P 500
+    ^V2TX: VSTOXX
+    EURPLN=X: EUR/PLN
+    EURHUF=X: EUR/HUF
+    EURCZK=X: EUR/CZK
+    EURRUB=X: EUR/RUB
+    EURCHF=X: EUR/CHF
+    GC=F: Gold
+    ^TNX: US 10y yield
+    TTF=F: TTF gas
+    BZ=F: Brent crude
+    spread:cee_bonds: Poland 10y – Bund
+    feed:pl10y: Poland 10y
+    feed:bund10y: Bund 10y
+
+  # Prediction markets (event-probability contracts). Each event holds one or more dated contracts; the deepest-volume open contract is shown.
+  odds_events:
+    - slug: demo-nato-russia-clash
+      role: headline            # drives the odds tile, the headline sentence, and the odds-vs-premium chart
+      min_daily_volume_usd: 10000
+    - slug: demo-ukraine-ceasefire
+      direction: de-escalation
+
+  # Own headline tile, NOT part of the basket. `primary` is a stored series; `fallback` is a price ticker used (relabelled) if it is missing/stale.
+  hedging:
+    primary:  {key: vstoxx, name: '^V2TX', label: VSTOXX, caption: 'Cost of protecting European equities. A general fear gauge, not specific to this conflict.'}
+    fallback: {ticker: '^VIX', label: 'US equity volatility', caption: 'US stand-in: the primary gauge is unavailable. A general fear gauge, not specific to this conflict.'}
+
+  breakdown_exclude: energy   # popover also shows the basket move with this channel's contribution removed
+  risk_scale_cap: 3.0         # equal-risk basket: max multiplier on a low-volatility channel
+
+  # Instruments quoted as yields/rates: moves are differences in the level, not percentage returns.
+  rates: ['^TNX']
+  # Instruments whose weekend quotes are unreliable; only weekdays are used.
+  weekday_only: [EURRUB=X]
+
+  # Basket channels: any number, any names. Each is either price-based (`tickers`, optionally `vs` = a benchmark subtracted from the
+  # channel, `ticker_signs` for components that enter with the opposite sign) or a `spread` between two stored series (long minus short).
+  # `sign`: +1 = the channel rises on worry. `label` is the name shown on the page.
+  basket:
+    defence:   {label: Defence stocks,    weight: 0.20, sign: +1, vs: '^STOXX', tickers: [RHM.DE, BA.L, HO.PA, LDO.MI, SAAB-B.ST, KOG.OL]}
+    cee_fx:    {label: CEE currencies,    weight: 0.20, sign: +1, tickers: [EURPLN=X, EURHUF=X, EURCZK=X, EURRUB=X]}
+    cee_bonds: {label: CEE bond spread,   weight: 0.20, sign: +1, spread: {long: pl10y, short: bund10y}}
+    havens:    {label: Safe havens,       weight: 0.20, sign: +1, tickers: [GC=F, ^TNX], ticker_signs: {'^TNX': -1}}   # worry -> US yields fall
+    energy:    {label: 'Energy (gas, oil)', weight: 0.20, sign: +1, tickers: [TTF=F, BZ=F]}
+
+  # Heatmap rows, in display order. `tickers` = price instruments; `series` = a stored non-price series (with its `label` key into `names`);
+  # `spread` = long minus short of two stored series. Colour = RISK DIRECTION: red = risk-off / conflict premium, blue = risk-on.
+  heatmap_rows:
+    - {group: defence, tickers: [RHM.DE, BA.L, HO.PA, LDO.MI, SAAB-B.ST, KOG.OL]}
+    - {group: equity,  tickers: ['^STOXX', '^STOXX50E']}
+    - {group: vol,     tickers: ['^VIX']}
+    - {group: vol,     series: vstoxx, label: '^V2TX'}
+    - {group: cee_fx,  tickers: [EURPLN=X, EURHUF=X, EURCZK=X, EURRUB=X]}
+    - {group: cee_bonds, spread: {long: pl10y, short: bund10y}, label: 'spread:cee_bonds'}
+    - {group: havens,  tickers: [GC=F, '^TNX', EURCHF=X]}
+    - {group: energy,  tickers: [TTF=F, BZ=F]}
+
+  # Sign -1 marks instruments where a FALL is the risk-off signal (equities, a haven yield, a haven currency). Default +1.
+  heatmap_risk_sign: {'^STOXX': -1, '^STOXX50E': -1, '^TNX': -1, 'EURCHF=X': -1}
+
+  # "Adjusted for global moves" toggle: each row regressed on a market return and a volatility change (trailing year); residual z shown.
+  # Rows in `skip_groups` (the volatility gauges themselves) are not adjusted.
+  heatmap_adjust: {market: '^GSPC', vol: '^VIX', lag_market: false, skip_groups: [vol]}
+
+  headline_thresholds:
+    odds_flat_logit: 0.2    # 7-day change in clash odds (log-odds) counted as flat
+    odds_flat_pp: 3.0       # fallback only, used if the log-odds change is unavailable
+    basket_flat_pct: 1.0    # 7-day change in the basket counted as flat
+
+  tempo:
+    normal_band: [35, 65]   # percentile range worded as 'normal'
+    trend_flat_pct: 15      # 3-day vs prior-7-day change (weekday-adjusted) counted as steady
+
+
+  # Incident log. The analyst sets the DEFAULT reference incident by putting `reference: true` on one entry (if several are flagged, the newest wins).
+  # Adding new incidents never changes the default; moving the flag does. The default anchors the basket's "since" number and the heatmap's last column.
+  # Viewers can pick another incident as the reference on the page, but only incidents from the last `reference_window_days` days (the default
+  # incident is always selectable, whatever its age). Numbers are precomputed per selectable incident, which keeps the data files small.
+  reference_window_days: 90
+  incidents_file: data/incidents.json
