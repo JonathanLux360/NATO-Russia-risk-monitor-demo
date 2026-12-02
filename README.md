@@ -2,6 +2,8 @@
 
 > **DEMO — MOCK DATA.** Every number, chart and incident in this repository is simulated. Nothing here is real market, news or event data, and the scenario is hypothetical. This is a portfolio piece that shows what the product does, not a feed of anything real.
 
+**Live demo: https://jonathanlux360.github.io/NATO-Russia-risk-monitor-demo/** (rebuilt every weekday)
+
 A one-page dashboard that answers four questions a portfolio manager asks when Russia–NATO tension flares:
 
 1. **How likely is a direct clash?** Prediction-market odds (the probability traders put on a clash by year-end), with 1-day and 1-week changes.
