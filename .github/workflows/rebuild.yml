@@ -1,10 +1,14 @@
 name: Rebuild and publish demo
 
-# Regenerates the simulated data every weekday so the scenario's "yesterday" stays true. No network calls, no secrets:
-# the generator is a seeded random process (pipeline/scenario.py). Weekdays only, because the scripted market reaction needs a trading session.
+# Regenerates the simulated data every day so the page shows today's date and the scenario's "yesterday" stays true.
+# No network calls, no secrets: the generator is a seeded random process (pipeline/scenario.py). On weekends the scripted
+# market reaction sits on the last trading session. GitHub's scheduler can run late or skip a slot, so there are three
+# early-morning (UTC) slots; a later slot on the same day just refreshes the same day's data.
 on:
   schedule:
-    - cron: '15 6 * * 1-5'
+    - cron: '7 0 * * *'
+    - cron: '37 2 * * *'
+    - cron: '47 4 * * *'
   push:
     branches: [main]
   workflow_dispatch:

@@ -2,7 +2,7 @@
 
 > **DEMO — MOCK DATA.** Every number, chart and incident in this repository is simulated. Nothing here is real market, news or event data, and the scenario is hypothetical. This is a portfolio piece that shows what the product does, not a feed of anything real.
 
-**Live demo: https://jonathanlux360.github.io/NATO-Russia-risk-monitor-demo/** (rebuilt every weekday)
+**Live demo: https://jonathanlux360.github.io/NATO-Russia-risk-monitor-demo/** (rebuilt every morning, UTC)
 
 A one-page dashboard that answers four questions a portfolio manager asks when Russia–NATO tension flares:
 
@@ -17,7 +17,7 @@ One sentence at the top is generated only from numbers on the page (for example:
 
 The demo always plays one **hypothetical** escalation: a fictional drone strike on a Baltic energy terminal, **yesterday**. You will see incident tempo spike, clash odds step up, the basket and volatility rise, the heatmap turn red in the risk-off direction (defence, CEE currencies, gold, gas), and a fictional incident log with all four attribution states. The scenario is not based on any real event, place or organisation.
 
-The data is rebuilt every weekday by a scheduled workflow, so "yesterday" stays true.
+The data is rebuilt early every morning (UTC) by a scheduled workflow, so "yesterday" stays true.
 
 ## How it works
 
